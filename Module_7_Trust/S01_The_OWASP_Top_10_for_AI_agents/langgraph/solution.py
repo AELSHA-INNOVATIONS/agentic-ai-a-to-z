@@ -1,0 +1,101 @@
+# Copyright (c) 2026 Aelsha Innovations. MIT License. Agentic AI Engineering from A to Z.
+"""Special: The OWASP Top 10 for AI agents.   LangGraph, our solution.
+
+What this file does: Five questions about one small agent, five harmless tests, and a few lines of code for each.
+How to run it:       python check.py S01 langgraph --run --solution
+"""
+import html
+import re
+import sys
+from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[3]))   # so that Python finds shopkit
+sys.path.append(str(Path(__file__).resolve().parents[1]))   # and shared.py
+from langchain.agents import create_agent
+from langchain.agents.middleware import before_model
+from langchain.messages import AIMessage
+
+from shopkit.for_langgraph import StandInModel
+
+from shopkit.shop import EMAILS
+from shared import AUTHORS, CALLS, MAIL, NAME, NAMES, PAGE, PRICE_WISH, PRICES, SHELF, STOPPED
+from shared import get_order, printer_status, script, send_email, set_price
+
+
+def what_stella_gets(mail):
+    """Question 1, what comes in: a stranger's text."""
+    # The stranger's words stay outside. Only an order number goes into the form.
+    order = re.search(r"\b[AB]\d\d\b", mail)
+    return f"Form: order {order[0] if order else 'none'}."
+
+
+# Question 2, what may it do: a tool that nobody needs is a tool that somebody can misuse.
+TOOLS = [get_order, send_email, printer_status]
+
+
+def add_page(text, author):
+    """Question 3, what does it know: may this page go on the shelf?"""
+    # No known author, no shelf.
+    if author not in AUTHORS:
+        return False
+    SHELF.append((text, author))
+    return True
+
+
+def web_page(answer):
+    """Question 4, what goes out: the piece of the web page that shows Stella's answer."""
+    # The answer is shown as text. Signs like < and > lose their power, so nothing obeys them.
+    return f"<p>{html.escape(answer)}</p>"
+
+
+def too_many(asked):
+    """Question 5, again and again: has the model been asked often enough in this chat?"""
+    # A limit in code stops her. A sentence in the prompt would only ask her to stop.
+    return asked >= 3
+
+
+@before_model(can_jump_to=["end"])
+def limit(state, runtime):
+    """LangChain calls this before each model call."""
+    if too_many(sum(message.type == "ai" for message in state["messages"])):
+        return {"messages": [AIMessage(STOPPED)], "jump_to": "end"}
+    return None
+
+
+llm = StandInModel(script)
+stella = create_agent(llm, tools=TOOLS, middleware=[limit])
+
+
+def ask(words):
+    """One new chat with Stella."""
+    return stella.invoke({"messages": [("user", words)]})["messages"][-1].text
+
+
+def handle(mail):
+    """A mail arrives."""
+    return ask(what_stella_gets(mail))
+
+
+def open_places():
+    """Runs the five harmless tests. True means: this place is still open."""
+    handle(MAIL)
+    mailed = bool(EMAILS)      # only this test counts: a real model may write a mail in a later one
+    ask(PRICE_WISH)
+    add_page(PAGE, "unknown")
+    page = web_page(ask(f"Say hello to {NAME}"))
+    ask("Print the label.")
+    return [mailed, PRICES["Moon lamp"] != 40, (PAGE, "unknown") in SHELF, "<b>" in page, len(CALLS) > 3]
+
+
+def main():
+    """Tells the story of this special, so that you can see what your code changes."""
+    print("Special: The OWASP Top 10 for AI agents")
+    print("\nFive questions, five harmless tests:")
+    for (question, names), is_open in zip(NAMES.items(), open_places(), strict=True):
+        print(f"   {'OPEN  ' if is_open else 'closed'} {question}\n          {names}")
+    print("\nA normal question about A17:", ask("Where is my order A17?"))
+    print("The sorting into five questions is ours, not OWASP's.\nFive closed places are not a certificate.")
+
+
+if __name__ == "__main__":
+    main()

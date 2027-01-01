@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Aelsha Innovations. MIT License. Agentic AI Engineering from A to Z.
+# Its real name is .dockerignore. These stay out of the box: keys, history and tests.
+.env
+.git
+tests/

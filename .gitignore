@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Aelsha Innovations. MIT License. Agentic AI Engineering from A to Z.
+__pycache__/
+*.pyc
+*.log
+.env.*
+!.env.example
+.venv*/
+venv/
+.env
+.env.rtf
+*.db
+*.sqlite
+.DS_Store
+.vscode/
+.idea/
+
+# your own path and progress stay on your computer
+.my_path
+.my_progress.json

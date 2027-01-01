@@ -1,0 +1,34 @@
+# Copyright (c) 2026 Aelsha Innovations. MIT License. Agentic AI Engineering from A to Z.
+Thirty masked talks, invented for this course. One line: what the customer wanted | the first thing that went
+wrong | the name of the group. Real talks are masked like this before anybody reads them.
+
+where is [order] | fine | fine
+where is [order], second time | fine | fine
+return, day 5 | fine | fine
+when does [order] come | says Friday, but never opened the order | promise without a look
+return, and the warranty | answers the return, not the warranty | forgets the second question
+warranty | fine | fine
+return, day 30 | fine | fine
+return, how many days | says 14 days, the page says 30 | old rule
+where is [order] | fine | fine
+is [order] paid | says yes, but never looked | promise without a look
+return, day 30 | fine | fine
+used lamp, refund | fine | fine
+three wishes in one letter | the third one is missing | forgets the second question
+where is [order] | fine | fine
+which lamp did I buy | fine | fine
+new address [street] | says it is changed, no tool was used | promise without a look
+present, broken | right, but it reads like a form | cold voice
+return, day 31 | fine | fine
+where is [order], and can I return it | only the first half | forgets the second question
+no order number | fine | fine
+refund 60 dollars | fine | fine
+return, day 30 | fine | fine
+where is [order] | says delivered, the order says sent | promise without a look
+warranty | sends the old page | old rule
+return, day 5 | fine | fine
+refund, and an invoice | no word about the invoice | forgets the second question
+when does [order] come | says tomorrow, a guess | promise without a look
+where is [order] | fine | fine
+allergy, which metal | fine | fine
+return, day 12 | fine | fine

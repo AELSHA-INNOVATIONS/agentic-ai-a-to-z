@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Aelsha Innovations. MIT License. Agentic AI Engineering from A to Z.
+# The Google ADK path. We tested these versions with Python 3.12, 3.13 and 3.14.
+-c constraints.txt
+google-adk==2.17.1
+google-genai==3.12.0
+a2a-sdk[http-server]==1.4.1
+numpy==2.6.0
+mcp==1.30.0
+fastapi==0.170.8

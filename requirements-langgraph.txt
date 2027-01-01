@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Aelsha Innovations. MIT License. Agentic AI Engineering from A to Z.
+# The LangGraph path. We tested these versions with Python 3.12, 3.13 and 3.14.
+-c constraints.txt
+langgraph==1.3.6
+langchain==1.7.1
+langchain-core==1.9.8
+langgraph-checkpoint-sqlite==3.2.0
+a2a-sdk[http-server]==1.4.1
+numpy==2.6.0
+mcp==1.30.0
+langchain-mcp-adapters==0.3.2
+fastapi==0.170.8
+opentelemetry-sdk==1.45.2

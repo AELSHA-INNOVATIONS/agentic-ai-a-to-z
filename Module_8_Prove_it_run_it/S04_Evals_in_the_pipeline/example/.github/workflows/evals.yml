@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Aelsha Innovations. MIT License. Agentic AI Engineering from A to Z.
+# Each pull request: quick checks, then the small set, then one gate.
+# In the settings of the branch, make "gate" the required check. Only this one.
+# The vault: LOGIN and VAULT_READER are names, not secrets. Checked with actionlint 1.7.12.
+name: evals
+on: pull_request
+permissions:
+  contents: read
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: pytest tests -q
+
+  evals:
+    needs: quick
+    if: github.event.pull_request.head.repo.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: {id-token: write, contents: read}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: {python-version: "3.13", cache: pip}
+      - run: pip install -r requirements.txt
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.LOGIN }}
+          service_account: ${{ vars.VAULT_READER }}
+      - uses: google-github-actions/get-secretmanager-secrets@v3
+        id: vault
+        with:
+          secrets: |-
+            model_key:lamp-shop-test/model-key
+      - uses: actions/cache@v6
+        with:
+          path: .eval_cache
+          key: evals-${{ hashFiles('stella/*', 'evals/*', 'requirements.txt') }}
+      - run: python evals/run.py --set small --tries 3 --budget 2
+        env:
+          MODEL_KEY: ${{ steps.vault.outputs.model_key }}
+      - run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: {name: eval-report, path: report.md}
+
+  gate:
+    needs: [quick, evals]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    env:
+      RESULTS: ${{ join(needs.*.result, ' ') }}
+    steps:
+      - run: test "$RESULTS" = "success success"

@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Aelsha Innovations. MIT License. Agentic AI Engineering from A to Z.
+# The same checks for Google Cloud Build. A step that fails stops the build.
+# The build runs with its own service account, so there is no key for the login in this file.
+steps:
+  - id: install
+    name: python:3.13-slim
+    script: python -m venv .venv && .venv/bin/pip install -r requirements.txt
+  - id: quick
+    name: python:3.13-slim
+    script: .venv/bin/pytest tests -q
+  - id: evals
+    name: python:3.13-slim
+    script: .venv/bin/python evals/run.py --set small --budget 2
+    secretEnv: [MODEL_KEY]
+timeout: 900s
+availableSecrets:
+  secretManager:
+    - versionName: projects/lamp-shop-test/secrets/model-key/versions/3
+      env: MODEL_KEY
+options:
+  logging: CLOUD_LOGGING_ONLY
